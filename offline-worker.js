@@ -1,5 +1,5 @@
 const PREFIX = 'camellia-offline-';
-const CACHE = PREFIX + 'characters-v2-e3461b287c';
+const CACHE = PREFIX + 'characters-v3-787d932016';
 const FILES = [
   "./",
   "./index.html",
@@ -12,7 +12,7 @@ const FILES = [
   "./assets/chacha.png",
   "./assets/citrus.png",
   "./assets/index-CXC4EjqR.css",
-  "./assets/index-characters-e3461b287c.js",
+  "./assets/index-characters-787d932016.js",
   "./assets/petal.png",
   "./assets/tower-short.png",
   "./assets/tower-tall.png"
@@ -30,7 +30,9 @@ self.addEventListener('install', event => {
         if (!response.ok) throw new Error('Unable to cache ' + file);
         if (file === './' || file === './index.html') {
           const page = await response.clone().text();
-          if (!page.includes('index-characters-e3461b287c.js')) throw new Error('Unexpected page');
+          if (!page.includes('index-characters-787d932016.js')) throw new Error('Unexpected page');
+        } else if (file.endsWith('.png') && !/^image\/png(?:;|$)/i.test(response.headers.get('content-type') || '')) {
+          throw new Error('Unexpected PNG response for ' + file);
         } else if ((response.headers.get('content-type') || '').includes('text/html')) {
           throw new Error('Unexpected HTML for ' + file);
         }
@@ -66,8 +68,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(async () =>
       (await (await caches.open(CACHE)).match(address)) ?? Response.error()));
   } else if (url.searchParams.has('retry')) {
-    event.respondWith(fetch(event.request, { cache: 'reload' }).catch(async () =>
-      (await (await caches.open(CACHE)).match(address)) ?? Response.error()));
+    event.respondWith(fetch(event.request, { cache: 'reload' }).then(response => {
+      if (!response.ok) throw new Error('Image retry failed: ' + response.status);
+      return response;
+    }));
   } else {
     event.respondWith((async () =>
       (await (await caches.open(CACHE)).match(address)) ?? fetch(event.request))());

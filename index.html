@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>山茶有信：花信大冒险</title>  <script type="module" crossorigin src="./assets/index-characters-e3461b287c.js"></script>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>山茶有信：花信大冒险</title>  <script type="module" crossorigin src="./assets/index-characters-787d932016.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CXC4EjqR.css">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-180.png">
@@ -55,10 +55,17 @@
     </section>
   </div>
   <footer><div class="keys"><kbd>←</kbd> <kbd>→</kbd> 移动　 <kbd>Space</kbd> 跳跃　 <kbd>Esc</kbd> 暂停</div><div class="mobile">横屏游玩 · 方向键移动，↑ 跳跃</div>
-    <span id="asset-status" role="status" aria-live="polite">正在加载角色素材…</span><button type="button" id="asset-retry" hidden>重试加载</button>
-    <button id="save-offline" type="button" aria-live="polite" hidden>保存离线版</button>
+    <span id="asset-status" role="status" aria-live="polite">正在启动游戏…</span><button type="button" id="asset-retry" hidden>重试加载</button>
+    <button type="button" id="reload-game" onclick="location.reload()" hidden>重新加载</button><button id="save-offline" type="button" aria-live="polite" hidden>保存离线版</button>
   </footer>
 </main>
 <script src="./offline.js" defer></script>
+<script>
+  window.setTimeout(function () {
+    if (document.documentElement.dataset.gameReady === "true") return;
+    document.getElementById("asset-status").textContent = "游戏启动超时。请重新加载页面。";
+    document.getElementById("reload-game").hidden = false;
+  }, 18000);
+</script>
 </body>
 </html>
