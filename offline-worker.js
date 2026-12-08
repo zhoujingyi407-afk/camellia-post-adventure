@@ -1,5 +1,5 @@
 const PREFIX = 'camellia-offline-';
-const CACHE = PREFIX + 'bf921970f720';
+const CACHE = PREFIX + 'characters-v2-e3461b287c';
 const FILES = [
   "./",
   "./index.html",
@@ -12,7 +12,7 @@ const FILES = [
   "./assets/chacha.png",
   "./assets/citrus.png",
   "./assets/index-CXC4EjqR.css",
-  "./assets/index-DDmZ-Mw8.js",
+  "./assets/index-characters-e3461b287c.js",
   "./assets/petal.png",
   "./assets/tower-short.png",
   "./assets/tower-tall.png"
@@ -30,7 +30,7 @@ self.addEventListener('install', event => {
         if (!response.ok) throw new Error('Unable to cache ' + file);
         if (file === './' || file === './index.html') {
           const page = await response.clone().text();
-          if (!page.includes('id="save-offline"') || !page.includes('id="start"')) throw new Error('Unexpected page');
+          if (!page.includes('index-characters-e3461b287c.js')) throw new Error('Unexpected page');
         } else if ((response.headers.get('content-type') || '').includes('text/html')) {
           throw new Error('Unexpected HTML for ' + file);
         }
@@ -64,6 +64,9 @@ self.addEventListener('fetch', event => {
     if (address !== absolute('./') && address !== absolute('./index.html')) return;
     // Return the live response when reachable, including any sign-in prompt.
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(async () =>
+      (await (await caches.open(CACHE)).match(address)) ?? Response.error()));
+  } else if (url.searchParams.has('retry')) {
+    event.respondWith(fetch(event.request, { cache: 'reload' }).catch(async () =>
       (await (await caches.open(CACHE)).match(address)) ?? Response.error()));
   } else {
     event.respondWith((async () =>
