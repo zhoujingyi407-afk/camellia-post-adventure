@@ -1,5 +1,5 @@
 const PREFIX = 'camellia-offline-';
-const CACHE = PREFIX + 'characters-v3-787d932016';
+const CACHE = PREFIX + 'characters-v4-8918c4f56c';
 const FILES = [
   "./",
   "./index.html",
@@ -8,14 +8,8 @@ const FILES = [
   "./icon-180.png",
   "./icon-192.png",
   "./icon-512.png",
-  "./assets/banyan.png",
-  "./assets/chacha.png",
-  "./assets/citrus.png",
   "./assets/index-CXC4EjqR.css",
-  "./assets/index-characters-787d932016.js",
-  "./assets/petal.png",
-  "./assets/tower-short.png",
-  "./assets/tower-tall.png"
+  "./assets/index-characters-8918c4f56c.js",
 ];
 const absolute = value => new URL(value, self.registration.scope).href;
 const GAME_FILES = new Set(FILES.map(absolute));
@@ -30,7 +24,7 @@ self.addEventListener('install', event => {
         if (!response.ok) throw new Error('Unable to cache ' + file);
         if (file === './' || file === './index.html') {
           const page = await response.clone().text();
-          if (!page.includes('index-characters-787d932016.js')) throw new Error('Unexpected page');
+          if (!page.includes('index-characters-8918c4f56c.js')) throw new Error('Unexpected page');
         } else if (file.endsWith('.png') && !/^image\/png(?:;|$)/i.test(response.headers.get('content-type') || '')) {
           throw new Error('Unexpected PNG response for ' + file);
         } else if ((response.headers.get('content-type') || '').includes('text/html')) {
